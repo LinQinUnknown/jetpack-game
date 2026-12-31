@@ -10,6 +10,7 @@ import (
 
 type lifeDrop struct {
 	icon             *ebiten.Image
+	platformX        int
 	x, y, landingY   int
 	delay, remaining int
 }
@@ -18,6 +19,7 @@ func newLifeDrop(icon *ebiten.Image, platforms []*objects.Platform) lifeDrop {
 	x, y := platforms[rand.Intn(len(platforms))].Position()
 	return lifeDrop{
 		icon:      icon,
+		platformX: x,
 		x:         x + (platformWidthLanding-icon.Bounds().Dx())/2,
 		landingY:  y - icon.Bounds().Dy(),
 		delay:     (5 + rand.Intn(11)) * ebiten.DefaultTPS,
@@ -35,12 +37,8 @@ func (d *lifeDrop) update(fuel *objects.Fuel) {
 	if d.delay > 0 {
 		d.delay--
 		if d.delay == 0 && !fuel.Snaps {
-			// Pick the side of the platform away from the current fuel drop.
-			if x, _ := fuel.Position(); x < d.x {
-				d.x += d.icon.Bounds().Dx()
-			} else {
-				d.x -= d.icon.Bounds().Dx()
-			}
+			x, _ := fuel.Position()
+			d.x = objects.PickupX(d.platformX, d.x, x)
 		}
 		return
 	}

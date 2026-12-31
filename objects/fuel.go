@@ -75,6 +75,11 @@ func (f *Fuel) SetFinalPosition(x, y int) {
 	f.finalY = y
 }
 
+func (f *Fuel) AvoidPickup(platformX, otherX int) {
+	f.x = PickupX(platformX, f.x, otherX)
+	f.finalX = f.x
+}
+
 func (f *Fuel) isFalling() bool {
 	return f.y < f.finalY && !f.Snaps
 }
