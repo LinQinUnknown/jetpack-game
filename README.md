@@ -6,6 +6,86 @@ A simple game to learn Go and Ebitengine.
 
 ## THIS APPLICATION IS UNDER ACTIVE DEVELOPMENT, BUT STILL CONSIDERED BETA
 
+## About the game
+
+**Jetpack Game** is a 2D pixel-art action-platformer made with Go and
+[Ebitengine](https://ebitengine.org). You play an astronaut who travels from
+planet to planet. In each level your rocket lands in a dangerous place and
+needs fuel to take off again. Find the fuel, avoid the hazards and blast off
+towards the next world.
+
+> The game is under active development. Currently there are two playable
+> levels, both on the Fire Planet. More planets, enemies and mechanics are
+> planned (see Roadmap below).
+
+### Story
+
+The journey starts with the rocket approaching the **Fire Planet**. After
+landing, the astronaut discovers that the surface is covered with lava and
+guarded by a strange one-eyed alien. Fuel canisters fall onto the floating
+platforms with parachutes. The astronaut must bring them to the rocket one by
+one until the tank is full, then take off and continue the trip.
+
+### Gameplay
+
+Each level follows the same loop:
+
+- Collect **5 fuel canisters** and carry them to the rocket. Only one canister
+  can be carried at a time, and each one fills a slot of the rocket's fuel
+  indicator. When the tank is full, the rocket launches.
+- Keep an eye on your **oxygen**, which drains continuously during the level.
+  If it reaches zero, you lose a life. The oxygen bar flashes red when it is
+  running low.
+- Avoid the **one-eyed alien** and the **lava**. Touching them costs a life.
+  You start with **3 lives** and respawn next to the rocket with a short
+  moment of immunity.
+- Pick up the **heart** that sometimes drops onto a platform by parachute to
+  recover one lost life (you can never have more than 3).
+
+When the last level is completed, the game shows "Game Complete". If you run
+out of lives, it is game over. In both cases press `Enter` to play again.
+
+### Controls
+
+| Key | Action |
+| --- | --- |
+| `A` / `D` or `←` / `→` | Walk or steer while flying |
+| `W` or `↑` | Fire the jetpack (hold to fly) |
+| `P` | Pause / resume |
+| `S` | Sound on / off |
+| `Enter` | Start, restart or continue |
+| `X` | Skip the planet travel intro |
+
+### Levels and planets
+
+Each level is a place on a planet, with its own title and layout:
+
+- **Fire Planet**: Level 1 *first lava floor* and Level 2 *fire everywhere*.
+  The ground is made of normal floors and lava floors, with platforms
+  floating above it.
+- **Green Planet** *(planned)*: a new enemy that climbs tree trunks and
+  throws bananas.
+- **Ice Planet** *(planned)*: slippery ice floors.
+
+### Enemies and hazards
+
+- **One-eyed alien**: a floating creature that patrols back and forth in the
+  air and slowly closes and opens its eye. Touching it costs a life.
+- **Lava floors**: glowing lava tiles at the bottom of the level. Touching
+  them costs a life.
+- **Lava-drop vents**: some lava floors flash as a warning and then shoot a
+  lava drop upwards.
+- **Lava platforms**: floating platforms that hold a pool of lava and drip a
+  burning drop downwards every few seconds.
+- **Oxygen**: the clock that pushes you to finish the level quickly.
+
+### Roadmap
+
+- Green Planet with a new banana-throwing enemy.
+- Ice Planet with slippery ice floors.
+- Travel screens between planets.
+- More levels, enemies and animations.
+
 ## Github repository
 
 - <https://github.com/darellanodev/jetpack-game>
