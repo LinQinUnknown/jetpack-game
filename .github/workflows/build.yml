@@ -1,0 +1,67 @@
+name: Build and deploy
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # Librerías que necesita Ebitengine en Linux (xvfb: pantalla virtual para los tests)
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libc6-dev libgl1-mesa-dev libxcursor-dev libxi-dev \
+            libxinerama-dev libxrandr-dev libxxf86vm-dev libasound2-dev pkg-config xvfb
+
+      - name: Test
+        run: xvfb-run -a go test ./...
+
+      - name: Build web (WASM)
+        env:
+          GOOS: js
+          GOARCH: wasm
+        run: |
+          go build -o build_web/jetpackgame.wasm .
+          # wasm_exec.js cambió de carpeta en Go 1.24
+          src="$(go env GOROOT)/lib/wasm/wasm_exec.js"
+          [ -f "$src" ] || src="$(go env GOROOT)/misc/wasm/wasm_exec.js"
+          cp "$src" build_web/
+
+      # main.html es la página del juego; en Pages pasa a ser el index
+      - name: Prepare site
+        run: |
+          mkdir _site
+          cp build_web/main.html _site/index.html
+          cp build_web/style.css build_web/wasm_exec.js build_web/jetpackgame.wasm _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
