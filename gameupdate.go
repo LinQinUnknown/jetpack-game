@@ -299,7 +299,8 @@ func (g *Game) Update() error {
 
 	}
 
-	if g.status == GameStatusPlaying {
+	// Keep the full delay until the player first needs a life.
+	if g.status == GameStatusPlaying && g.player.Lives < objects.MaxLives {
 		g.life.update(g.fuel)
 		if g.life.active() && checkCollision(g.player, &g.life) {
 			g.life.remaining = 0

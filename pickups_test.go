@@ -45,6 +45,7 @@ func TestHeartAfterFuel(t *testing.T) {
 
 func TestTopRowPickups(t *testing.T) {
 	g := lifeTestGame(t)
+	g.loseLife()
 	g.fuel = objects.NewFuel(ebiten.NewImage(32, 32), nil)
 	g.level.platformPlaces = [5]string{"0-0000", "000000", "000000", "000000", "000000"}
 	g.placeLevelPlatforms()
@@ -63,14 +64,14 @@ func TestTopRowPickups(t *testing.T) {
 	if err := g.Update(); err != nil {
 		t.Fatal(err)
 	}
-	if g.player.Lives != 4 || g.player.HasFuel {
+	if g.player.Lives != 3 || g.player.HasFuel {
 		t.Fatal("expected to collect only the heart")
 	}
 	g.player.MoveTo(fx, 135)
 	if err := g.Update(); err != nil {
 		t.Fatal(err)
 	}
-	if !g.player.HasFuel || g.player.Lives != 4 {
+	if !g.player.HasFuel || g.player.Lives != 3 {
 		t.Fatal("expected to collect the fuel separately")
 	}
 
