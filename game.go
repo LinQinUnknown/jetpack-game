@@ -265,6 +265,9 @@ func (g *Game) restartFuel() {
 	px, py := randomPlatform.Position()
 
 	g.fuel.SetFinalPositionIntoPlatform(px, py, platformWidthLanding)
+	if g.life.active() {
+		g.fuel.AvoidPickup(px, g.life.x)
+	}
 
 }
 
