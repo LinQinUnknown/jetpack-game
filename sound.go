@@ -79,6 +79,7 @@ func LoadSounds() error {
 		"traveling",
 		"rocket_fuel_drop",
 		"rocket_move",
+		"typewriter",
 	} {
 		sounds[soundName], err = NewSoundFromFile(assets, audioContext, "assets/sounds/" + soundName + ".wav")
 

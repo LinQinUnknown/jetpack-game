@@ -33,10 +33,11 @@ func (g *Game) Update() error {
 
 	if g.status == GameStatusTravelingToPlanet {
 		if g.planets.IsTraveling() {
-			g.planets.Update()
-			canSkip := !g.blackfader.IsActive() 
-			if ebiten.IsKeyPressed(ebiten.KeyX) && canSkip{
+			canSkip := !g.blackfader.IsActive()
+			if ebiten.IsKeyPressed(ebiten.KeyX) && canSkip {
 				g.planets.Skip()
+			} else if typedLetter := g.planets.Update(); typedLetter {
+				sounds["typewriter"].Play()
 			}
 			return nil
 		} else {

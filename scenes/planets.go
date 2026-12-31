@@ -21,6 +21,7 @@ type Planets struct {
 	y int
 	rocket *objects.Rocket
 	typeWriter *hud.TypeWriter
+	approachText string
 }
 
 const (
@@ -62,13 +63,8 @@ func (p *Planets) drawFirePlanet(screen *ebiten.Image) {
 
 	rotation := float64(p.y / 4)
 	y := initialFirePlanetY + p.y
-	textToDisplay := ""
 
-	if y > 100 {
-		textToDisplay = p.typeWriter.Write("Approaching the fire planet")
-	}
-
-	text.Draw(screen, textToDisplay, lib.MplusNormalFont, 320, y - 20, color.White)
+	text.Draw(screen, p.approachText, lib.MplusNormalFont, 320, y-20, color.White)
 	lib.DrawRotateImage(screen, p.imgFirePlanet, 300, y, rotation)
 }
 
@@ -111,7 +107,8 @@ func (p *Planets) Init() {
 	
 }
 
-func (p *Planets) Update() {
+// Update reports whether a new letter appeared on this tick.
+func (p *Planets) Update() bool {
 
 	if p.timeTraveling < maxTimeTravelingToPlanet {
 		p.timeTraveling++
@@ -120,9 +117,14 @@ func (p *Planets) Update() {
 		if p.timeTraveling > timeToStartSizeReduction {
 			p.rocket.ReduceScale()
 		}
-		
+
+		if initialFirePlanetY+p.y > 100 {
+			before := len(p.approachText)
+			p.approachText = p.typeWriter.Write("Approaching the fire planet")
+			return len(p.approachText) > before && p.approachText[before] != ' '
+		}
 	}
-	
+	return false
 }
 
 func (p *Planets) IsTraveling() bool {
