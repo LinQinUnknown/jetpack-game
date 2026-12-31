@@ -25,6 +25,7 @@ const (
 
 var LevelCharacters = map[string]string{
 	"platform":           "-",
+	"lavaPlatform":       "L",
 	"empty":              "0",
 	"normalFloor":        "1",
 	"lavaFloor":          "2",

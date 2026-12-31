@@ -30,6 +30,7 @@ const (
 
 type Game struct {
 	life                    lifeDrop
+	lavaPlatforms           []lavaPlatform
 	player 			  		*objects.Player
 	blackfader 		  		*objects.Blackfader
 	enemy  			  		*objects.Enemy
@@ -203,20 +204,20 @@ func (g *Game) putFuelIntoRocket() {
 }
 
 func (g *Game) placeLevelPlatforms() {
+	g.lavaPlatforms = nil
 	indexPlatform := 0
-	px := 0
-	py := 0
-	for _, platformPlace := range g.level.platformPlaces {
-		px = 0
-		for _, char := range platformPlace {
-			if string(char) == LevelCharacters["platform"] {
-
-				g.platforms[indexPlatform].MoveTo(px * 210 + marginLeftPlatforms, py * 210 + marginTopPlatforms)
+	for py, platformPlace := range g.level.platformPlaces {
+		for px, char := range platformPlace {
+			x, y := px*210+marginLeftPlatforms, py*210+marginTopPlatforms
+			switch string(char) {
+			case LevelCharacters["lavaPlatform"]:
+				// Fuel and extra lives only land on the regular platforms.
+				g.lavaPlatforms = append(g.lavaPlatforms, lavaPlatform{x: x, y: y})
+			case LevelCharacters["platform"]:
+				g.platforms[indexPlatform].MoveTo(x, y)
 				indexPlatform++
 			}
-			px ++
 		}
-		py++
 	}
 }
 
