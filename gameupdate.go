@@ -212,6 +212,10 @@ func (g *Game) Update() error {
 
 	if g.status == GameStatusPlaying {
 		g.hud.Update()
+		if g.hud.OutOfOxygen() {
+			g.loseLife()
+			return nil
+		}
 	}
 
 	if g.status == GameStatusGameOver || g.status == GameStatusGameComplete {
@@ -275,19 +279,7 @@ func (g *Game) Update() error {
 		collidesWithSomethingBad := isCollidingPlayerWithEnemy || isCollidingPlayerWithLavaFloors || isCollidingPlayerWithJumpingLavadrop	
 
 		if (collidesWithSomethingBad) && (g.player.InmuneToDamageTime == 0) {
-			sounds["die"].Play()
-			g.player.LostLive()
-			g.player.InmuneToDamageTime = 200
-
-			g.hud.SetLives(g.player.Lives)
-
-			g.explosion.MoveTo(g.player.GetX(), g.player.GetY())
-			g.explosion.Creating = true
-
-			if g.player.Lives == 0 {
-				g.status = GameStatusGameOver
-			}
-			g.restartLevel()
+			g.loseLife()
 			return nil
 		}
 
@@ -309,4 +301,21 @@ func (g *Game) Update() error {
 	}
 
 	return nil
+}
+
+func (g *Game) loseLife() {
+	sounds["die"].Play()
+	g.player.LostLive()
+	g.player.InmuneToDamageTime = 200
+	g.hud.SetLives(g.player.Lives)
+
+	g.explosion.MoveTo(g.player.GetX(), g.player.GetY())
+	g.explosion.Creating = true
+	if g.player.Lives == 0 {
+		g.status = GameStatusGameOver
+	} else {
+		// Even a collision just before depletion should leave a full tank on respawn.
+		g.hud.SetMaxOxygenCapacity()
+	}
+	g.restartLevel()
 }
