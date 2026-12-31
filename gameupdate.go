@@ -233,20 +233,26 @@ func (g *Game) Update() error {
 
 		var isCollidingPlayerWithEnemy, 
 			isCollidingPlayerWithJumpingLavadrop,
-			isCollidingPlayerWithLavaFloors bool
+			isCollidingPlayerWithLava bool
 
 		// collision with enemy
 		isCollidingPlayerWithEnemy = checkCollision(g.player, g.enemy)
 
-		// collision with lava floors
-		isCollidingPlayerWithLavaFloors = false
+		// collision with dripping platforms and lava floors
+		for i := range g.lavaPlatforms {
+			platform := &g.lavaPlatforms[i]
+			platform.update()
+			if platform.hits(g.player) {
+				isCollidingPlayerWithLava = true
+			}
+		}
 		for _, floor := range g.floors {
 			if floor.IsLavaFloor() {
 
 				isCollidingPlayerWithLavaFloor := checkCollision(g.player, floor)
 
 				if isCollidingPlayerWithLavaFloor {
-					isCollidingPlayerWithLavaFloors = true
+					isCollidingPlayerWithLava = true
 				}
 
 				if floor.FloorType == objects.FloorLavaWithDrops && !isCollidingPlayerWithJumpingLavadrop {
@@ -277,7 +283,7 @@ func (g *Game) Update() error {
 			}
 		}
 
-		collidesWithSomethingBad := isCollidingPlayerWithEnemy || isCollidingPlayerWithLavaFloors || isCollidingPlayerWithJumpingLavadrop	
+		collidesWithSomethingBad := isCollidingPlayerWithEnemy || isCollidingPlayerWithLava || isCollidingPlayerWithJumpingLavadrop
 
 		if (collidesWithSomethingBad) && (g.player.InmuneToDamageTime == 0) {
 			g.loseLife()

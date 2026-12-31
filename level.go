@@ -62,10 +62,15 @@ func (f *Level) Load()  {
 
 }
 
-func isLineValid(line string) bool {
-
+func isLineValid(line string, platformRow bool) bool {
+	if len(line) != 6 {
+		return false
+	}
 	emptyLevelCharacterCount := strings.Count(line, LevelCharacters["empty"])
 	platformLevelCharacterCount := strings.Count(line, LevelCharacters["platform"])
+	if platformRow {
+		platformLevelCharacterCount += strings.Count(line, LevelCharacters["lavaPlatform"])
+	}
 	normalFloorLevelCharacterCount := strings.Count(line, LevelCharacters["normalFloor"])
 	lavaFloorLevelCharacterCount := strings.Count(line, LevelCharacters["lavaFloor"])
 	lavaWithDropsFloorLevelCharacterCount := strings.Count(line, LevelCharacters["lavaFloorWithDrops"])
@@ -88,7 +93,7 @@ func isLevelValid(level string) bool {
 
 	result := true
 	for i := firstLevelRowTxt; i <= totalLevelRowsTxt; i++ {
-		result = result && isLineValid(lines[i])
+		result = result && isLineValid(lines[i], i < totalLevelRowsTxt)
 	}
 
 	return result

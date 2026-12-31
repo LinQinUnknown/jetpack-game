@@ -80,6 +80,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		for _, platform := range g.platforms {
 			platform.Draw(screen)
 		}
+		for i := range g.lavaPlatforms {
+			g.lavaPlatforms[i].draw(screen, g.count)
+		}
 	
 		//draw first lava floors (because then normal floors will be in front of lava floors and it will look better)
 		for _, floor := range g.floors {
