@@ -29,6 +29,7 @@ const (
 )
 
 type Game struct {
+	life                    lifeDrop
 	player 			  		*objects.Player
 	blackfader 		  		*objects.Blackfader
 	enemy  			  		*objects.Enemy

@@ -52,6 +52,7 @@ func (g *Game) Update() error {
 		g.placeLevelFloors()
 		g.placeLevelTrees()
 		g.restartFuel()
+		g.life = newLifeDrop(sprites["heart"], g.platforms)
 		g.restartPlayer()
 		g.rocket.RestartFuelItems()
 		sounds["start"].Play()
@@ -290,6 +291,15 @@ func (g *Game) Update() error {
 			sounds["fuel_pick"].Play()
 		}
 
+	}
+
+	if g.status == GameStatusPlaying {
+		g.life.update(g.fuel)
+		if g.life.active() && checkCollision(g.player, &g.life) {
+			g.life.remaining = 0
+			g.player.Lives++
+			g.hud.SetLives(g.player.Lives)
+		}
 	}
 
 	if g.player.InmuneToDamageTime > 0 {

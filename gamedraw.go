@@ -94,6 +94,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			}
 		}
 	
+		if g.status == GameStatusPlaying || g.status == GameStatusPaused {
+			g.life.draw(screen, g.count)
+		}
+
 		if g.status != GameStatusInit {
 			g.hud.Draw(screen)
 		}
