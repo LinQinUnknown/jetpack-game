@@ -66,18 +66,11 @@ func isLineValid(line string, platformRow bool) bool {
 	if len(line) != 6 {
 		return false
 	}
-	emptyLevelCharacterCount := strings.Count(line, LevelCharacters["empty"])
-	platformLevelCharacterCount := strings.Count(line, LevelCharacters["platform"])
+	valid := LevelCharacters["normalFloor"] + LevelCharacters["lavaFloor"] + LevelCharacters["lavaFloorWithDrops"]
 	if platformRow {
-		platformLevelCharacterCount += strings.Count(line, LevelCharacters["lavaPlatform"])
+		valid += LevelCharacters["empty"] + LevelCharacters["platform"] + LevelCharacters["lavaPlatform"]
 	}
-	normalFloorLevelCharacterCount := strings.Count(line, LevelCharacters["normalFloor"])
-	lavaFloorLevelCharacterCount := strings.Count(line, LevelCharacters["lavaFloor"])
-	lavaWithDropsFloorLevelCharacterCount := strings.Count(line, LevelCharacters["lavaFloorWithDrops"])
-
-	totalValidCharacters := emptyLevelCharacterCount + normalFloorLevelCharacterCount + lavaFloorLevelCharacterCount + platformLevelCharacterCount + lavaWithDropsFloorLevelCharacterCount
-	
-	return totalValidCharacters == 6
+	return strings.Trim(line, valid) == ""
 }
 
 func isLevelValid(level string) bool {

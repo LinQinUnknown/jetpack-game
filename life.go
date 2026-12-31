@@ -16,7 +16,7 @@ type lifeDrop struct {
 }
 
 func newLifeDrop(icon *ebiten.Image, platforms []*objects.Platform) lifeDrop {
-	x, y := platforms[rand.Intn(len(platforms))].Position()
+	x, y := pickupLanding(platforms)
 	return lifeDrop{
 		icon:      icon,
 		platformX: x,
