@@ -29,8 +29,40 @@ func lifeTestGame(t *testing.T) *Game {
 	return g
 }
 
+func TestLifeDropWaitsForMissingLife(t *testing.T) {
+	g := lifeTestGame(t)
+	delay := g.life.delay
+	if g.player.Lives != 3 || delay < 5*ebiten.DefaultTPS || delay > 15*ebiten.DefaultTPS {
+		t.Fatalf("unexpected start: %d lives, delay %d", g.player.Lives, delay)
+	}
+	for i := 0; i <= delay; i++ {
+		if err := g.Update(); err != nil {
+			t.Fatal(err)
+		}
+		if g.life.active() || g.life.delay != delay {
+			t.Fatal("the drop timer ran at full lives")
+		}
+	}
+
+	g.loseLife()
+	for i := 1; i <= delay; i++ {
+		if err := g.Update(); err != nil {
+			t.Fatal(err)
+		}
+		if g.life.active() != (i == delay) {
+			t.Fatalf("unexpected drop state %d ticks after damage, delay %d", i, delay)
+		}
+	}
+	falling := g.life
+	g.loseLife()
+	if g.life != falling {
+		t.Fatal("further damage replaced the falling heart")
+	}
+}
+
 func TestLifeDropFallsOnceAndExpires(t *testing.T) {
 	g := lifeTestGame(t)
+	g.loseLife()
 	step := func(n int) {
 		t.Helper()
 		for i := 0; i < n; i++ {
@@ -71,8 +103,9 @@ func TestLifeDropFallsOnceAndExpires(t *testing.T) {
 	if g.life.active() {
 		t.Fatal("heart did not expire")
 	}
-	g.restartLevel()
-	if g.life.delay != 0 || g.life.remaining != 0 || g.player.Lives != 3 {
+	g.loseLife()
+	step(15 * ebiten.DefaultTPS)
+	if g.life.delay != 0 || g.life.remaining != 0 || g.player.Lives != 1 {
 		t.Fatal("expired drop returned after respawning")
 	}
 	g.status = GameStatusInit
@@ -84,6 +117,7 @@ func TestLifeDropFallsOnceAndExpires(t *testing.T) {
 
 func TestLifeDropCollectsOnceWithoutUsingFuel(t *testing.T) {
 	g := lifeTestGame(t)
+	g.loseLife()
 	g.life.delay = 0
 	g.life.y = 300
 	g.player.MoveTo(g.life.x, g.life.y)
@@ -94,11 +128,16 @@ func TestLifeDropCollectsOnceWithoutUsingFuel(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if g.player.Lives != 4 || g.life.active() || !g.player.HasFuel || !g.fuel.Snaps {
+	if g.player.Lives != 3 || g.life.active() || !g.player.HasFuel || !g.fuel.Snaps {
 		t.Fatalf("got %d lives, drop active %v, carrying fuel %v", g.player.Lives, g.life.active(), g.player.HasFuel)
 	}
 	g.loseLife()
-	if g.life.remaining != 0 || g.player.Lives != 3 {
+	for i := 0; i < 15*ebiten.DefaultTPS; i++ {
+		if err := g.Update(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if g.life.delay != 0 || g.life.remaining != 0 || g.player.Lives != 2 {
 		t.Fatal("damage rearmed a collected drop")
 	}
 }

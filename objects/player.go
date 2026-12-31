@@ -63,7 +63,7 @@ const (
 	playerWalkFrameHeight = 64
 	playerWalkFrameSpeed  = 5	
 	groundY = 665
-	initialLives = 3
+	MaxLives = 3
 
 )
 
@@ -72,7 +72,7 @@ func NewPlayer(playerSprites []*ebiten.Image) *Player {
 	return &Player{
 		x: 				    0,
 		y: 				    0,
-		Lives:			    initialLives,
+		Lives:			    MaxLives,
 		PlayerStatus:       Center,
 		timeToIdle:		    maxTimeToIdle,
 		HasFuel:		    false,
@@ -125,7 +125,7 @@ func (p *Player) MoveTo(x, y int) {
 }
 
 func (p *Player) RestartLives() {
-	p.Lives = initialLives
+	p.Lives = MaxLives
 }
 
 func (p *Player) Restart(posX int) {
