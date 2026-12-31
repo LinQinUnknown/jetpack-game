@@ -49,6 +49,10 @@ func (h *Hud) SetMaxOxygenCapacity() {
 	h.updateOxygenWarning()
 }
 
+func (h *Hud) OutOfOxygen() bool {
+	return h.oxygenBar.IsEmpty()
+}
+
 func (h *Hud) SetTitle(levelTitle string) {
 	h.levelTitle = levelTitle
 }
