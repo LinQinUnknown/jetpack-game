@@ -42,11 +42,15 @@ func (f *Level) Next() {
 	f.Load()
 }
 
+func splitLevelLines(level string) []string {
+	return strings.Split(strings.ReplaceAll(level, CRLF, "\n"), "\n")
+}
+
 func (f *Level) Load()  {
 
 	level := levels[f.number-1]
 
-	levelLines := strings.Split(level, CRLF)
+	levelLines := splitLevelLines(level)
 
 	f.title 			= levelLines[0]
 	f.platformPlaces[0] = levelLines[1]
@@ -73,7 +77,7 @@ func isLineValid(line string) bool {
 
 func isLevelValid(level string) bool {
 
-	lines := strings.Split(level, CRLF)
+	lines := splitLevelLines(level)
 	if len(lines) == 0 {
 		return false
 	}
