@@ -6,6 +6,7 @@ import (
 
 	"github.com/darellanodev/jetpack-game/objects"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 func (g *Game) Update() error {
@@ -24,7 +25,7 @@ func (g *Game) Update() error {
 	}
 
 	if g.status == GameStatusMainMenu {
-		if ebiten.IsKeyPressed(ebiten.KeyEnter) {
+		if inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
 			g.blackfader.Activate(int(GameStatusTravelingToPlanet))
 		} else {
 			return nil
@@ -72,7 +73,7 @@ func (g *Game) Update() error {
 
 	}
 
-	if ebiten.IsKeyPressed(ebiten.KeyP) && (g.status == GameStatusPlaying || g.status == GameStatusPaused) {
+	if inpututil.IsKeyJustPressed(ebiten.KeyP) && (g.status == GameStatusPlaying || g.status == GameStatusPaused) {
 		if g.pauseTime == 0 {
 
 			if g.status == GameStatusPlaying {
@@ -154,7 +155,7 @@ func (g *Game) Update() error {
 		}
 	}
 
-	if ebiten.IsKeyPressed(ebiten.KeyS) {
+	if inpututil.IsKeyJustPressed(ebiten.KeyS) {
 		if g.soundTime == 0 {
 			soundEnabled = !soundEnabled
 			g.soundPressed = true
@@ -221,7 +222,7 @@ func (g *Game) Update() error {
 
 	if g.status == GameStatusGameOver || g.status == GameStatusGameComplete {
 		
-		if ebiten.IsKeyPressed(ebiten.KeyEnter) {
+		if inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
 			g.status = GameStatusResetGame
 		}
 		
