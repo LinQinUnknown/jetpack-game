@@ -8,12 +8,14 @@ import (
 )
 
 const (
-	enemy1ClosingEyesFrameWidth  = 128
-	enemy1ClosingEyesFrameHeight = 128
-	enemy1ClosingEyesFrameSpeed  = 20
+	EnemyStartX   = 187
+	EnemyStartY   = 500
+	EnemySize     = 128
+	eyeWaitTicks  = 200
+	eyeFrameTicks = 20
+	eyeStripTicks = frameCount * eyeFrameTicks
+	eyeCycleTicks = eyeWaitTicks + 2*eyeStripTicks
 
-	enemyHeight   = 128
-	enemyWidth    = 128
 	enemySpeed    = 3
 	enemyMaxRight = 970
 	enemyMaxLeft  = 60
@@ -22,46 +24,34 @@ const (
 )
 
 type Enemy struct {
-	x  					int
-	y  					int
-	up 					bool
-	down 				bool
-	left 				bool
-	right 				bool
-	timeToCloseEyesMax 	int
-	timeToCloseEyes 	int
-	spriteCount 		int
-	spriteSpeed 		int
-	isClosingEyes 	    bool
-	collisionHitBox 	*ebiten.Image
-	img     			*ebiten.Image
-	imgAnimClosingEyes  *ebiten.Image
-	imgAnimOpeningEyes  *ebiten.Image
+	x, y                  int
+	up, down, left, right bool
+	eyeTick               int
+	img                   *ebiten.Image
+	imgAnimClosingEyes    *ebiten.Image
+	imgAnimOpeningEyes    *ebiten.Image
 }
 
 func NewEnemy(enemySprites []*ebiten.Image) *Enemy {
-	
-	return &Enemy{
-		x:     				187,
-		y:     				500,
-		up:    				true,
-		down:  				false,
-		left:  				false,
-		right: 				true,
-		timeToCloseEyesMax: 200,
-		timeToCloseEyes: 	0,
-		spriteCount: 		0,
-		spriteSpeed: 		20,
-		isClosingEyes: 		false,
-		collisionHitBox:	enemySprites[0],
-		img:				enemySprites[0],
+	e := &Enemy{
+		img:                enemySprites[0],
 		imgAnimClosingEyes: enemySprites[1],
 		imgAnimOpeningEyes: enemySprites[2],
 	}
+	e.Restart(EnemyStartX, EnemyStartY)
+	return e
+}
+
+// Restart starts a level with the same direction and open eyes every time.
+func (e *Enemy) Restart(x, y int) {
+	e.x, e.y = x, y
+	e.up, e.down = true, false
+	e.right, e.left = true, false
+	e.eyeTick = 0
 }
 
 func (e *Enemy) CollisionHitBox() *ebiten.Image {
-	return e.collisionHitBox
+	return e.img
 }
 
 func (e *Enemy) Position() (int, int) {
@@ -69,67 +59,39 @@ func (e *Enemy) Position() (int, int) {
 }
 
 func (e *Enemy) Draw(screen *ebiten.Image) {
-
-	var subImage *ebiten.Image
-
 	lib.DrawNormalImage(screen, e.img, e.x, e.y)
-
-	if e.timeToCloseEyes < e.timeToCloseEyesMax {
-		e.timeToCloseEyes++
-		lib.DrawNormalImage(screen, e.img, e.x, e.y)
-
-	} else {
-
-		i := (e.spriteCount / e.spriteSpeed) % frameCount
-		e.spriteCount++
-		
-		if !e.isClosingEyes && i < frameCount {
-			subImage = lib.GetSubImage(e.imgAnimClosingEyes, enemy1ClosingEyesFrameWidth, enemy1ClosingEyesFrameHeight, e.spriteCount, frameCount, enemy1ClosingEyesFrameSpeed)
-			lib.DrawNormalImage(screen, subImage, e.x, e.y)
-			
-			if i == frameCount - 1 {
-				e.isClosingEyes = true
-				e.spriteCount = 0
-				i = 0
-				lib.DrawNormalImage(screen, e.img, e.x, e.y)
-			}
-		}
-		
-		if e.isClosingEyes && i < frameCount {
-			subImage = lib.GetSubImage(e.imgAnimOpeningEyes, enemy1ClosingEyesFrameWidth, enemy1ClosingEyesFrameHeight, e.spriteCount, frameCount, enemy1ClosingEyesFrameSpeed)
-			lib.DrawNormalImage(screen, subImage, e.x, e.y)
-
-			if i == frameCount - 1 {
-				e.isClosingEyes = false
-				e.spriteCount = 0
-				i = 0
-				lib.DrawNormalImage(screen, e.img, e.x, e.y)
-				e.timeToCloseEyes = 0
-			}
-
-		}
-
+	tick := e.eyeTick - eyeWaitTicks
+	if tick < 0 {
+		return
 	}
+	strip := e.imgAnimClosingEyes
+	if tick >= eyeStripTicks {
+		strip = e.imgAnimOpeningEyes
+		tick -= eyeStripTicks
+	}
+	eyes := lib.GetSubImage(strip, EnemySize, EnemySize, tick, frameCount, eyeFrameTicks)
+	lib.DrawNormalImage(screen, eyes, e.x, e.y)
 }
 
 func (e *Enemy) Update() {
+	e.eyeTick = (e.eyeTick + 1) % eyeCycleTicks
 
-	enemyCenterX := e.x + (enemyWidth / 2)
-	enemyCenterY := e.y + (enemyHeight / 2)
+	enemyCenterX := e.x + (EnemySize / 2)
+	enemyCenterY := e.y + (EnemySize / 2)
 
-	if e.right{
+	if e.right {
 		e.x += enemySpeed
 	}
-	if e.left{
+	if e.left {
 		e.x -= enemySpeed
 	}
-	if e.up{
+	if e.up {
 		e.y -= enemySpeed
 	}
-	if e.down{
+	if e.down {
 		e.y += enemySpeed
 	}
-	
+
 	if enemyCenterX > enemyMaxRight {
 		e.left = true
 		e.right = false
@@ -146,5 +108,5 @@ func (e *Enemy) Update() {
 		e.up = true
 		e.down = false
 	}
-	
+
 }

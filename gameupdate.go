@@ -48,6 +48,7 @@ func (g *Game) Update() error {
 	if g.status == GameStatusInit {
 
 		g.level.Next()
+		g.enemy.Restart(g.level.enemyX, g.level.enemyY)
 		g.placeLevelPlatforms()
 		g.placeLevelFloors()
 		g.placeLevelTrees()
