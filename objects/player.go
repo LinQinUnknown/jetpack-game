@@ -131,6 +131,9 @@ func (p *Player) RestartLives() {
 func (p *Player) Restart(posX int) {
 	p.x = posX
 	p.y = groundY - playerOffsetY
+	p.vx = 0
+	p.vy = 0
+	p.engineOn = false
 	p.HasFuel = false
 }
 
