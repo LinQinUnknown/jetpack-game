@@ -4,6 +4,7 @@ import (
 	"embed"
 	"image"
 
+	"github.com/darellanodev/jetpack-game/objects"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 )
@@ -149,38 +150,35 @@ func LoadSprites() error{
 }
 
 type GameObject interface {
-    CollisionHitBox() *ebiten.Image
-	Position() (int,int)
+	CollisionHitBox() *ebiten.Image
+	Position() (int, int)
 }
 
-func checkCollision [T1 GameObject, T2 GameObject](a T1, b T2) bool {
-
-	aX, aY := a.Position()
-	bX, bY := b.Position()
-
-	return isColliding(a.CollisionHitBox(), float64(aX), float64(aY), b.CollisionHitBox(), float64(bX), float64(bY))
-
+func checkCollision(a, b GameObject) bool {
+	return collisionBounds(a).Overlaps(collisionBounds(b))
 }
 
-
-func isColliding(sprite1 *ebiten.Image, x1, y1 float64, sprite2 *ebiten.Image, x2, y2 float64) bool {
-
-	if sprite1 == nil || sprite2 == nil {
-		return false
+// Trim the transparent margins measured in the PNGs. Use the standing
+// astronaut's box throughout the walk cycle so movement doesn't change it.
+func collisionBounds(obj GameObject) image.Rectangle {
+	sprite := obj.CollisionHitBox()
+	if sprite == nil {
+		return image.Rectangle{}
 	}
-	bounds1 := sprite1.Bounds()
-	bounds2 := sprite2.Bounds()
-
-	r1 := image.Rectangle{
-		Min: image.Point{int(x1), int(y1)},
-		Max: image.Point{int(x1) + bounds1.Dx(), int(y1) + bounds1.Dy()},
+	box := image.Rectangle{Max: sprite.Bounds().Size()}
+	switch obj.(type) {
+	case *objects.Player:
+		box = box.Intersect(image.Rect(2, 2, 28, 62))
+	case *objects.Enemy:
+		box = box.Intersect(image.Rect(10, 16, 118, 116))
+	case *objects.Lavadrop:
+		box = lavaDropBounds(box)
 	}
-	r2 := image.Rectangle{
-		Min: image.Point{int(x2), int(y2)},
-		Max: image.Point{int(x2) + bounds2.Dx(), int(y2) + bounds2.Dy()},
-	}
+	x, y := obj.Position()
+	return box.Add(image.Pt(x, y))
+}
 
-	result := r1.Intersect(r2) != image.Rectangle{}
-
-	return result
+// Both floor vents and dripping platforms draw the same lava_drop sprite.
+func lavaDropBounds(frame image.Rectangle) image.Rectangle {
+	return frame.Intersect(image.Rect(3, 3, 26, 30).Add(frame.Min))
 }
