@@ -121,11 +121,6 @@ func (g *Game) Init() error {
 		sprites["lava_drop"],
 	}
 
-	platformSprites := []*ebiten.Image{
-		sprites["platform"],
-		sprites["pillar"],
-	}
-
 	treeSprites := []*ebiten.Image{
 		sprites["fire_tree_01"],
 		sprites["fire_tree_02"],
@@ -174,10 +169,6 @@ func (g *Game) Init() error {
 		objects.NewTree(treeSprites[3], 500, treeY),
 		objects.NewTree(treeSprites[4], 600, treeY),
 	}
-	g.platforms = []*objects.Platform{
-		objects.NewPlatform(platformSprites),
-		objects.NewPlatform(platformSprites),
-	}	
 	g.mainmenu = objects.NewMainmenu(sprites["mainmenu"])
 
 	return nil
@@ -204,8 +195,9 @@ func (g *Game) putFuelIntoRocket() {
 }
 
 func (g *Game) placeLevelPlatforms() {
+	g.platforms = nil
 	g.lavaPlatforms = nil
-	indexPlatform := 0
+	platformSprites := []*ebiten.Image{sprites["platform"], sprites["pillar"]}
 	for py, platformPlace := range g.level.platformPlaces {
 		for px, char := range platformPlace {
 			x, y := px*210+marginLeftPlatforms, py*210+marginTopPlatforms
@@ -214,8 +206,9 @@ func (g *Game) placeLevelPlatforms() {
 				// Fuel and extra lives only land on the regular platforms.
 				g.lavaPlatforms = append(g.lavaPlatforms, lavaPlatform{x: x, y: y})
 			case LevelCharacters["platform"]:
-				g.platforms[indexPlatform].MoveTo(x, y)
-				indexPlatform++
+				platform := objects.NewPlatform(platformSprites)
+				platform.MoveTo(x, y)
+				g.platforms = append(g.platforms, platform)
 			}
 		}
 	}
@@ -256,13 +249,25 @@ func (g *Game) placeLevelTrees() {
 }
 
 
+func pickupLanding(platforms []*objects.Platform) (int, int) {
+	// Some cells in the level grid lie beyond the playable area.
+	var targets []*objects.Platform
+	for _, platform := range platforms {
+		x, y := platform.Position()
+		if x+platformWidthLanding <= appWidth && y <= appHeight-floorHeight {
+			targets = append(targets, platform)
+		}
+	}
+	if len(targets) == 0 {
+		// Keep fuel and hearts available even without a regular platform.
+		return (appWidth - platformWidthLanding) / 2, appHeight - floorHeight
+	}
+	return targets[rand.Intn(len(targets))].Position()
+}
+
 func (g *Game) restartFuel() {
 	g.fuel.Snaps = false
-
-	randomIndex := rand.Intn(len(g.platforms))
-	randomPlatform := g.platforms[randomIndex]
-
-	px, py := randomPlatform.Position()
+	px, py := pickupLanding(g.platforms)
 
 	g.fuel.SetFinalPositionIntoPlatform(px, py, platformWidthLanding)
 	if g.life.active() {
