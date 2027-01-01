@@ -21,6 +21,8 @@ func (g *Game) Update() error {
 	if g.status == GameStatusResetGame {	
 		g.level.Reinit()
 		g.player.RestartLives()
+		g.player.InmuneToDamageTime = 0
+		g.rocket.MoveTo(g.rocket.GetX(), objects.StartRocketY)
 		g.status = GameStatusInit
 	}
 
