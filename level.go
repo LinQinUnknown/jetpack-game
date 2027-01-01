@@ -7,9 +7,11 @@ import (
 	"log"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/darellanodev/jetpack-game/lib"
+	"github.com/darellanodev/jetpack-game/objects"
 )
 
 var (
@@ -18,6 +20,7 @@ var (
 )
 
 type Level struct {
+	enemyX, enemyY      int
 	number				int
 	title				string
 	platformPlaces		[5]string
@@ -52,6 +55,7 @@ func (f *Level) Load()  {
 
 	levelLines := splitLevelLines(level)
 
+	f.enemyX, f.enemyY, _ = levelEnemyStart(levelLines)
 	f.title 			= levelLines[0]
 	f.platformPlaces[0] = levelLines[1]
 	f.platformPlaces[1] = levelLines[2]
@@ -80,14 +84,29 @@ func isLineValid(line string, platformRow bool) bool {
 	return totalValidCharacters == 6
 }
 
+// Seven-line levels retain the original spawn. An optional eighth line
+// sets the top-left corner of the enemy sprite in screen pixels.
+func levelEnemyStart(lines []string) (int, int, bool) {
+	if len(lines) == totalRowsTxt {
+		return objects.EnemyStartX, objects.EnemyStartY, true
+	}
+	if len(lines) != totalRowsTxt+1 {
+		return 0, 0, false
+	}
+	fields := strings.Fields(lines[totalRowsTxt])
+	if len(fields) != 3 || fields[0] != "enemy" {
+		return 0, 0, false
+	}
+	x, xErr := strconv.Atoi(fields[1])
+	y, yErr := strconv.Atoi(fields[2])
+	return x, y, xErr == nil && yErr == nil &&
+		x >= 0 && x <= appWidth-objects.EnemySize && y >= 0 && y <= appHeight-objects.EnemySize
+}
+
 func isLevelValid(level string) bool {
 
 	lines := splitLevelLines(level)
-	if len(lines) == 0 {
-		return false
-	}
-
-	if len(lines) != totalRowsTxt {
+	if _, _, ok := levelEnemyStart(lines); !ok {
 		return false
 	}
 

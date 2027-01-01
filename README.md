@@ -58,6 +58,11 @@ out of lives, it is game over. In both cases press `Enter` to play again.
 
 ### Levels and planets
 
+Level files in `assets/levels/` have a title, five platform rows and a floor
+row. To place the enemy, append an eighth line such as `enemy 300 240`.
+The coordinates are the top-left corner in pixels (x from 0 to 896, y from
+0 to 640). Without this line the enemy starts at (187, 500).
+
 Each level is a place on a planet, with its own title and layout:
 
 - **Fire Planet**: Level 1 *first lava floor* and Level 2 *fire everywhere*.
