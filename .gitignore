@@ -2,3 +2,4 @@
 build_web/*.wasm
 build_web/wasm_exec.js
 *.blend[0-9]
+dist/
