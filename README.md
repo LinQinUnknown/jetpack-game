@@ -108,6 +108,10 @@ Each level is a place on a planet, with its own title and layout:
 
 ![jet pack game screenshots](https://github.com/darellanodev/jetpack-game/blob/main/img_github_readme/screenshots.png?raw=true)
 
+## Play on Itch.io
+
+<https://darellanodev.itch.io/mini-jetpack>
+
 ## Try it online
 
 <https://darellanodev.github.io/tryitonline/jetpack/index.html>
