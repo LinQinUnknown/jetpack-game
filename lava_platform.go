@@ -43,14 +43,8 @@ func (p *lavaPlatform) update() {
 }
 
 func (p *lavaPlatform) hits(player GameObject) bool {
-	hitbox := player.CollisionHitBox()
-	if hitbox == nil {
-		return false
-	}
-	x, y := player.Position()
-	bounds := hitbox.Bounds()
-	box := image.Rect(x, y, x+bounds.Dx(), y+bounds.Dy())
-	return box.Overlaps(p.pool()) || box.Overlaps(p.drop())
+	box := collisionBounds(player)
+	return box.Overlaps(p.pool()) || box.Overlaps(lavaDropBounds(p.drop()))
 }
 
 func (p *lavaPlatform) draw(screen *ebiten.Image, count int) {
